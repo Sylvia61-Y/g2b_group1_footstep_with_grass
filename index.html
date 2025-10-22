@@ -1,0 +1,57 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>G2B — Group1 — Footstep with grass</title>
+<style>
+  html,body{height:100%;margin:0;background:#f7fbff;font-family:-apple-system,BlinkMacSystemFont,'Segoe UI',Roboto,'PingFang SC','Microsoft YaHei',sans-serif;color:#0b1d34}
+  .wrap{min-height:100%;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:18px;text-align:center;padding:20px}
+  h1{font-size:20px;margin:0 0 6px}
+  p{margin:0;color:#586a84;font-size:14px}
+  audio{width:92%;max-width:520px;height:40px}
+  #overlay{position:fixed;inset:0;display:flex;align-items:center;justify-content:center;background:rgba(247,251,255,.96)}
+  #overlay button{background:#1a73e8;color:#fff;font-size:20px;padding:16px 26px;border:none;border-radius:14px;box-shadow:0 10px 24px rgba(26,115,232,.3);cursor:pointer}
+  .hidden{display:none!important}
+</style>
+</head>
+<body>
+  <div class="wrap">
+    <h1>G2B — Group1 — Footstep with grass</h1>
+    <audio id="player" preload="auto" controls playsinline webkit-playsinline></audio>
+    <p>若未自动播放，请点击下方大按钮。</p>
+  </div>
+  <div id="overlay">
+    <button id="playBtn">▶ 点击播放</button>
+  </div>
+<script>
+const FILE_NAME = "audio.mp3";
+const player = document.getElementById('player');
+const overlay = document.getElementById('overlay');
+const btn = document.getElementById('playBtn');
+
+async function loadAudio() {
+  try {
+    const resp = await fetch(FILE_NAME, {cache:'no-store'});
+    if (!resp.ok) throw new Error('音频未找到');
+    const blob = await resp.blob();
+    const url = URL.createObjectURL(blob);
+    player.src = url;
+    tryPlay();
+    window.addEventListener('beforeunload', () => URL.revokeObjectURL(url));
+  } catch(e) {
+    overlay.classList.remove('hidden');
+  }
+}
+
+async function tryPlay(){
+  try { await player.play(); overlay.classList.add('hidden'); }
+  catch { overlay.classList.remove('hidden'); }
+}
+
+btn.addEventListener('click', ()=>{ player.play(); overlay.classList.add('hidden'); });
+window.addEventListener('load', loadAudio);
+document.addEventListener('visibilitychange', ()=>{ if(document.visibilityState==='visible') tryPlay(); });
+</script>
+</body>
+</html>
